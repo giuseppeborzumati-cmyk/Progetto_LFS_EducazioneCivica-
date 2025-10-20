@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schede Dettagliate PFO/LFS PNRR Teatro</title>
+    <!-- Caricamento Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1a56db', /* Blu Scuro Primario */
+                        'secondary-gray': '#f9fafb', /* Sfondo Chiaro */
+                        'accent-orange': '#f59e0b', /* Arancione Accento */
+                        'success-green': '#10b981', /* Verde per Successo/Note */
+                        'word-blue': '#2c5282', /* Blu per pulsante Word */
+                        'logistica-red': '#cc0000', /* Colore Accento Logistica */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        .header-section {
+            border-bottom: 3px solid #1a56db;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .section-box {
+            border-left: 5px solid #f59e0b; 
+            padding: 1rem;
+            background-color: #f0f8ff; 
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+        /* Stile specifico per il contenitore di generazione PDF/DOCX nascosto */
+        #pdf-content-container {
+            position: absolute;
+            left: -9999px;
+            width: 210mm; 
+            min-height: 297mm; 
+            background-color: white;
+            padding: 10mm;
+            box-sizing: border-box;
+            font-size: 10pt; 
+            font-family: 'Inter', sans-serif;
+        }
+        .print-table th, .print-table td {
+            border: 1px solid #ddd;
+            padding: 5px 8px;
+            text-align: left;
+        }
+        .doc-section-title {
+            font-size: 1.1em; 
+            font-weight: bold; 
+            color: #1a56db; 
+            border-bottom: 2px solid #ccc; 
+            padding-bottom: 5px; 
+            margin-top: 20px;
+        }
+        .instructions-box {
+            background-color: #ffe4e6; 
+            border: 2px solid #ef4444; 
+            color: #b91c1c; 
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+        }
+        .civica-table th, .civica-table td {
+            border: 1px solid #e0e0e0;
+            padding: 8px;
+            font-size: 0.9em;
+        }
+        .civica-table th {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            text-align: center;
+        }
+    </style>
+    <!-- Librerie per la generazione PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body class="bg-secondary-gray font-sans p-4 sm:p-8">
+
+    <!-- Contenitore Principale dell'Applicazione -->
+    <div class="max-w-5xl mx-auto bg-white shadow-2xl rounded-xl p-6 sm:p-10 mb-8">
+        
+        <header class="text-center mb-6 header-section">
+            <h1 class="text-4xl font-extrabold text-primary-blue">PROGETTO FORMATIVO E DI ORIENTAMENTO (PFO)</h1>
+            <p id="header-subtitle" class="text-xl mt-2 text-gray-700 font-semibold">LFS PNRR Teatro: La Scena delle Competenze Trasversali</p>
+        </header>
+
+        <!-- Area Contenuto Dinamico (Home o Dettaglio Indirizzo) -->
+        <div id="app-content">
+            <!-- Contenuto iniettato da JavaScript -->
+        </div>
+
+    </div>
+    
+    <!-- Sezione NASCOSTA: Contenuto dinamico per la generazione PDF/DOCX -->
+    <div id="pdf-content-container">
+        <!-- Il contenuto verrà generato qui via JavaScript -->
+    </div>
+
+
+    <script>
+        // Dati strutturati per i 5 indirizzi (PCTO/PFO)
+        const indirizziData = {
+            'Logistica': {
+                colore: 'bg-blue-100 border-blue-400 text-blue-800',
+                descrizione: 'Logistica',
+                attivita: [
+                    { titolo: 'Gestione Risorse e Supply Chain Scenica', descrizione: 'Pianificazione, allocazione e gestione logistica di tutte le risorse (attrezzature, materiali scenici) dal magazzino al palco (Just-In-Time scenico), minimizzando i tempi morti di setup e smontaggio. (Collegamento: Economia Aziendale/Gestione Magazzino).'},
+                    { titolo: 'Movimentazione e Analisi dei Rischi', descrizione: 'Allestimento e smontaggio di strutture. Sviluppo di procedure operative di sicurezza (POS) specifiche per la movimentazione dei carichi e gestione delle emergenze sul palco (applicazione pratica del D.Lgs. 81/08). (Collegamento: Tecniche Professionali/Diritto Lavoro).'},
+                    { titolo: 'Organizzazione Backstage e Flussi', descrizione: 'Organizzazione spaziale del backstage come magazzino temporaneo, monitoraggio dei flussi di materiali e redazione di check-list dettagliate per l’inventario e la preparazione della scena. (Collegamento: Processi Logistici/Informatica Gestionale).'},
+                ],
+                competenze: ['Pianificazione e Organizzazione dei Flussi', 'Gestione della Sicurezza sul Lavoro (81/08)', 'Problem Solving in Condizioni di Stress e Urgenza'],
+                evidenze: 'Elaborazione di un Piano Operativo di Sicurezza (POS) specifico per l’allestimento, check-list di pre-allestimento e post-smontaggio, analisi dei percorsi logistici e delle criticità.',
+            },
+            'RIM': {
+                colore: 'bg-green-100 border-green-400 text-green-800',
+                descrizione: 'Relazioni Internazionali per il Marketing (RIM)',
+                attivita: [
+                    { titolo: 'Strategia di Comunicazione Interculturale', descrizione: 'Sviluppo del piano di marketing e comunicazione per lo spettacolo finale, includendo l’adattamento dei messaggi promozionali per pubblici target internazionali (traduzione, tono di voce, canali social). (Collegamento: Lingua Straniera/Economia Politica).'},
+                    { titolo: 'Ufficio Stampa e Deontologia', descrizione: 'Redazione di comunicati stampa e sinossi in italiano e in almeno una lingua straniera. Gestione dei rapporti con i media e dei diritti d’immagine, in coordinamento con il Tutor Scolastico per gli aspetti legali e deontologici. (Collegamento: Diritto/Marketing).'},
+                    { titolo: 'Customer Relationship Management e Accoglienza', descrizione: 'Organizzazione del front-office, gestione della biglietteria e dell’accoglienza del pubblico (customer care multilingue). Rilevazione e analisi dei feedback post-spettacolo. (Collegamento: Tecniche di Comunicazione/Gestione Aziendale).'},
+                ],
+                competenze: ['Marketing Digitale Adattivo', 'Comunicazione Interculturale e Linguistica (B1/B2)', 'Gestione delle Relazioni con il Pubblico e Deontologia Professionale'],
+                evidenze: 'Campagna social media completa, bozza di comunicato stampa in doppia lingua e simulazione di gestione di una controversia con un cliente estero.',
+            },
+            'Scienze Applicate': {
+                colore: 'bg-yellow-100 border-yellow-400 text-yellow-800',
+                descrizione: 'Scienze Applicate',
+                attivita: [
+                    { titolo: 'Progettazione Illuminotecnica e Fonia', descrizione: 'Studio dei fenomeni fisici della luce e del suono. Dimensionamento dell’impianto luci (posizionamento, tipologia di faretti DMX) e audio (microfonaggio, diffusione) in base allo spazio e alle indicazioni emotive/registiche fornite dall’Esperto Attore. (Collegamento: Fisica/Matematica Applicata).'},
+                    { titolo: 'Calcoli Fisici e Sicurezza Impianti', descrizione: 'Esecuzione di calcoli per l’intensità luminosa (Lux), l’angolazione di proiezione e il carico elettrico degli impianti. Verifica della conformità e sicurezza degli allestimenti elettrici provvisori. (Collegamento: Elettrotecnica/Laboratorio).'},
+                    { titolo: 'Integrazione Tecnologie Digitali', descrizione: 'Utilizzo di software per l’editing audio e video per creare scenari e atmosfere (sound design e video mapping simulato), curando la sincronizzazione temporale e fisica con l’azione scenica. (Collegamento: Informatica/Scienze della Comunicazione).'},
+                ],
+                competenze: ['Principi di Fisica Acustica ed Elettromagnetica Applicata', 'Problem Solving Tecnologico e Ottimizzazione Energetica', 'Gestione e Sicurezza degli Impianti Elettrici'],
+                evidenze: 'Scheda Tecnica Luci/Audio dettagliata (con layout e specifiche), relazione tecnica sul dimensionamento elettrico e la conformità di sicurezza, file audio/video editati e sincronizzati.',
+            },
+            'Moda': {
+                colore: 'bg-pink-100 border-pink-400 text-pink-800',
+                descrizione: 'Moda',
+                attivita: [
+                    { titolo: 'Figurino, Copione e Analisi Personaggio', descrizione: 'Interpretazione del copione e della psicologia del personaggio (affiancamento con l’Esperto Attore) per la creazione dei figurini e la scelta di tessuti e colori che ne esaltino l’identità scenica e la libertà di movimento. (Collegamento: Storia dell’Arte/Disegno e Progettazione).'},
+                    { titolo: 'Realizzazione Sartoriale e Manutenzione', descrizione: 'Applicazione di tecniche di cucito (taglio e cucito, finiture) per la realizzazione o la modifica rapida dei costumi. Gestione del campionario e manutenzione del guardaroba di scena (lavaggio, stiratura, riparazioni "last minute"). (Collegamento: Laboratorio Tecnico/Merceologia).'},
+                    { titolo: 'Styling, Trucco Scenico e Immagine', descrizione: 'Curare l’immagine complessiva (styling, trucco e acconciatura) in base alle esigenze di regia e alle luci di scena. Organizzazione e gestione del camerino e degli accessori. (Collegamento: Chimica (cosmetici)/Tecniche di Produzione).'},
+                ],
+                competenze: ['Progettazione Creativa e Storytelling Visivo', 'Abilità Sartoriali di Base e Finiture', 'Coordinamento Immagine e Sincronia Scenica'],
+                evidenze: 'Set di figurini a colori con moodboard e campioni di tessuto, scheda tecnica di confezione, report fotografico dell’evoluzione del costume (dall’idea alla scena).',
+            },
+            'CAT': {
+                colore: 'bg-indigo-100 border-indigo-400 text-indigo-800',
+                descrizione: 'CAT (Costruzioni, Ambiente e Territorio)',
+                attivita: [
+                    { titolo: 'Rilievo e Progettazione Scenografica', descrizione: 'Esecuzione del rilievo geometrico dello spazio teatrale (ISCG Primo Levi / Teatro Barlassina). Disegno tecnico (piante, sezioni, viste 3D simulate) della scenografia, garantendo l’ergonomia dello spazio per gli attori (feedback dall’Esperto Attore). (Collegamento: Geometria Descrittiva/Topografia).'},
+                    { titolo: 'Costruzione, Materiali e Sostenibilità', descrizione: 'Selezione di materiali (leggerezza, ignifugazione, impatto ambientale) e supervisione della costruzione di elementi scenici provvisori. Stima dei costi e dei tempi di realizzazione in un cantiere "teatrale". (Collegamento: Estimo/Tecnologia delle Costruzioni).'},
+                    { titolo: 'Sicurezza Strutturale e Legale', descrizione: 'Verifica della stabilità strutturale degli allestimenti e applicazione delle norme di sicurezza in fase di montaggio/smontaggio (coordinamento della sicurezza provvisorio), sotto la supervisione del Tutor di Diritto per la conformità normativa. (Collegamento: Diritto/Discipline Geometriche).'},
+                ],
+                competenze: ['Lettura e Produzione di Disegni Tecnici (CAD/Manuale)', 'Conoscenza di Materiali per Allestimenti Temporanei e Sostenibili', 'Gestione della Sicurezza e Conformità Edilizia Temporanea'],
+                evidenze: 'Tavole tecniche della scenografia in scala e dettaglio costruttivo, relazione sulla sicurezza e stabilità degli elementi (Certificato di corretto montaggio simulato), computo metrico estimativo dei materiali.',
+            }
+        };
+
+        // Dati strutturati per l'Educazione Civica (Logistica)
+        const educazioneCivicaDataLogistica = [
+            {
+                classe: 'PRIMA',
+                nucleo: 'COSTITUZIONE',
+                contenuti_teatro: 'Regolamento di Produzione e Bullismo/Discriminazione.',
+                descrizione: 'Applicazione del Regolamento di Produzione Teatrale (disciplina, puntualità, rispetto dei ruoli) come "piccola Costituzione" della compagnia. Affrontare il tema del bullismo e delle discriminazioni attraverso il rispetto delle diversità di ruolo (attore, tecnico, logista).',
+                discipline: 'Diritto ed Economia (Docente Tutor Scolastico)',
+            },
+            {
+                classe: 'PRIMA',
+                nucleo: 'SVILUPPO SOSTENIBILE',
+                contenuti_teatro: 'Consumo critico e responsabile (materiali di scena).',
+                descrizione: 'Analisi del ciclo di vita dei materiali scenici (riuso, riciclo, provenienza). Applicazione del concetto di "Consumo critico" nella scelta di materiali per allestimenti logistici sostenibili.',
+                discipline: 'Scienze integrate',
+            },
+            {
+                classe: 'PRIMA',
+                nucleo: 'CITTADINANZA DIGITALE',
+                contenuti_teatro: 'Protezione dei dati e della privacy in rete (immagini di scena/protagonisti).',
+                descrizione: 'Gestione delle autorizzazioni per l’uso di immagini/video del dietro le quinte. Principi di base sulla protezione della privacy (GDPR) in un contesto mediatico e artistico.',
+                discipline: 'Informatica',
+            },
+            {
+                classe: 'SECONDA',
+                nucleo: 'COSTITUZIONE',
+                contenuti_teatro: 'Rispetto delle leggi nell’interesse comune (norme antincendio).',
+                descrizione: 'Studio e applicazione delle norme di sicurezza e antincendio (Piano di Evacuazione del Teatro, gestione delle uscite di sicurezza) come atto di responsabilità verso l\'intera comunità.',
+                discipline: 'Diritto ed Economia',
+            },
+            {
+                classe: 'SECONDA',
+                nucleo: 'SVILUPPO SOSTENIBILE',
+                contenuti_teatro: 'Educazione alimentare e contrasto alle dipendenze (benessere psicofisico nel lavoro di squadra).',
+                descrizione: 'Focus sul benessere psicofisico e sui ritmi di lavoro sostenibili durante le fasi di allestimento e le prove lunghe, evitando stress e "dipendenze" da eccessivo lavoro o scorrette abitudini.',
+                discipline: 'Scienze integrate / Scienze motorie',
+            },
+            {
+                classe: 'SECONDA',
+                nucleo: 'CITTADINANZA DIGITALE',
+                contenuti_teatro: 'Violenza nella rete: haters e cyberbullismo (gestione della reputazione online del progetto).',
+                descrizione: 'Strategie per la gestione di feedback negativi e di eventuali "haters" online correlati allo spettacolo. Promozione di una comunicazione digitale costruttiva e rispettosa.',
+                discipline: 'Informatica / Lingua Italiana',
+            },
+            {
+                classe: 'TERZA',
+                nucleo: 'COSTITUZIONE',
+                contenuti_teatro: 'Contrasto alla illegalità e Diritto d’Autore (tutela testi/musica).',
+                descrizione: 'Analisi dei diritti d\'autore (SIAE) su testi, musiche e scenografie. L\'importanza di operare nella legalità anche nelle produzioni artistiche, evitando la pirateria e l\'uso improprio di contenuti. (Integrazione con Diritto/Economia).',
+                discipline: 'Diritto ed Economia',
+            },
+            {
+                classe: 'TERZA',
+                nucleo: 'SVILUPPO SOSTENIBILE',
+                contenuti_teatro: 'Ciclo di vita del prodotto ed economia circolare (attrezzature e smaltimento).',
+                descrizione: 'Applicazione dei principi di economia circolare nella gestione delle attrezzature e nello smaltimento degli scarti di allestimento (rifiuti speciali, vernici, ecc.), in linea con il Richiamo all’Art. 9 della Costituzione.',
+                discipline: 'Economia Aziendale / Chimica',
+            },
+            {
+                classe: 'TERZA',
+                nucleo: 'CITTADINANZA DIGITALE',
+                contenuti_teatro: 'Uso consapevole dell’Intelligenza Artificiale (strumenti digitali per la logistica e la sicurezza).',
+                descrizione: 'Valutazione etica e pratica dell\'uso di strumenti di IA per ottimizzare i percorsi logistici o la pianificazione scenica, discutendo i rischi e le opportunità in ambito professionale.',
+                discipline: 'Informatica',
+            },
+            {
+                classe: 'QUARTA',
+                nucleo: 'COSTITUZIONE',
+                contenuti_teatro: 'Importanza del Lavoro e Contratti (Riflessioni sul lavoro attoriale e tecnico).',
+                descrizione: 'Analisi delle tipologie contrattuali (prestazione occasionale, co-co-co) tipiche del settore artistico e tecnico, collegando l\'importanza del lavoro (Art. 1 Cost.) alla realtà professionale. (Integrazione con Diritto/Economia).',
+                discipline: 'Diritto ed Economia',
+            },
+            {
+                classe: 'QUARTA',
+                nucleo: 'SVILUPPO SOSTENIBILE',
+                contenuti_teatro: 'Green economy: principi e applicazione nel settore logistico (trasporti scenici).',
+                descrizione: 'Pianificazione dei trasporti di materiali e attrezzature, scegliendo soluzioni di trasporto a basso impatto (Green Logistics) e valutando gli indicatori di impatto ambientale (CO2 footprint) del progetto.',
+                discipline: 'Logistica / Economia',
+            },
+            {
+                classe: 'QUARTA',
+                nucleo: 'CITTADINANZA DIGITALE',
+                contenuti_teatro: 'Competenze digitali e opportunità di lavoro (software di gestione scenica/logistica).',
+                descrizione: 'Uso di software specifici (es. project management, inventario digitale) per la gestione della produzione, identificando le competenze digitali professionali richieste nel settore eventi/spettacolo.',
+                discipline: 'Informatica / Logistica',
+            },
+            {
+                classe: 'QUINTA',
+                nucleo: 'COSTITUZIONE',
+                contenuti_teatro: 'Analisi comparata dei sistemi politici e Costituzioni (Ruolo della cultura nella società).',
+                descrizione: 'Discussione sul ruolo del Teatro e dell\'Arte come strumento di espressione democratica e libertà, confrontando la tutela della cultura in Italia (Art. 9 Cost.) con altri modelli europei.',
+                discipline: 'Storia / Filosofia',
+            },
+            {
+                classe: 'QUINTA',
+                nucleo: 'SVILUPPO SOSTENIBILE',
+                contenuti_teatro: 'Educazione finanziaria (Gestione del budget e del rischio d\'impresa).',
+                descrizione: 'Pianificazione finanziaria di una produzione teatrale (costi fissi, variabili, imprevisti). Valutazione del rischio d\'impresa e pianificazione di strategie di fundraising.',
+                discipline: 'Economia Aziendale / Diritto',
+            },
+            {
+                classe: 'QUINTA',
+                nucleo: 'CITTADINANZA DIGITALE',
+                contenuti_teatro: 'Regolamentazione dell’utilizzo di IA (Etica e futuro del lavoro tecnico).',
+                descrizione: 'Studio della normativa italiana ed europea sull\'IA (AI Act). Dibattito sull\'impatto dell\'automazione e dell\'IA sui ruoli tecnici e logistici nel futuro del lavoro.',
+                discipline: 'Diritto / Informatica',
+            },
+        ];
+        
+        // Struttura Oraria per Riconoscimento
+        const timeAllocation = {
+            totaleOre: 60,
+            oreTeoriaLab: 15,
+            oreProduzione: 35,
+            oreValutazione: 10,
+            
+            // Riconoscimento specifici per PFO
+            oreOrientamento: 20, 
+            oreEducazioneCivica: 10, 
+            oreTecnicheSpecifiche: 30 
+        };
+
+
+        let currentView = 'home';
+        const appContent = document.getElementById('app-content');
+        const pdfContentContainer = document.getElementById('pdf-content-container');
+        const headerSubtitle = document.getElementById('header-subtitle');
+
+        // Funzione centrale per impostare lo stato della vista
+        function setViewState(viewName, indirizzoKey = null) {
+            currentView = viewName;
+            
+            if (currentView === 'home') {
+                renderHomeView();
+            } else if (indirizzoKey && indirizziData[indirizzoKey]) {
+                renderDetailView(indirizzoKey);
+            } else if (currentView === 'Logistica-Curriculare') {
+                renderLogisticaCurriculareView();
+            }
+        }
+
+        // Funzione per generare il contenuto DOCX/PDF standard (già presente)
+        function generateDocumentContent(indirizzo, data) {
+            // ... (Funzione generateDocumentContent invariata per brevità)
+            const attivitaList = data.attivita.map(a => `
+                <div style="margin-bottom: 10px;">
+                    <strong style="color: #1a56db; font-size: 10.5pt;">${a.titolo}:</strong> 
+                    <span style="font-size: 10pt;">${a.descrizione}</span>
+                </div>`).join('');
+            
+            const competenzeList = data.competenze.map(item => `<li style="margin-left: 20px; list-style-type: disc; margin-bottom: 3px;">${item}</li>`).join('');
+
+            return `
+            <!-- Inizio Contenuto A4 per PDF/DOCX -->
+            <div class="indirizzo-page bg-white text-gray-800" style="width: 100%; min-height: 277mm; padding: 0;">
+                
+                <!-- Intestazione Loghi e Titolo -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; font-size: 10pt;">
+                    <div style="width: 150px; text-align: left;">
+                        <div style="height: 50px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; margin-bottom: 5px; background-color: #f5f5f5;">
+                            <span style="font-size: 0.8em; color: #555;">[LOGO SCUOLA]</span>
+                        </div>
+                        <p style="margin-top: 5px; font-size: 9pt;">ISCG Primo Levi, Seregno</p>
+                    </div>
+                    
+                    <div style="text-align: center; flex-grow: 1;">
+                        <h1 style="font-size: 1.2em; font-weight: bold; color: #1a56db; margin: 0;">PROGETTO FORMATIVO E DI ORIENTAMENTO (PFO)</h1>
+                        <h2 style="font-size: 1.1em; font-weight: bold; color: #000; margin-top: 5px;">LFS PNRR Teatro: La Scena delle Competenze Trasversali</h2>
+                        <p style="font-size: 0.8em; margin-top: 5px;">Durata Totale: 60 Ore (Rif. PNRR M4C1 I1.4)</p>
+                    </div>
+
+                    <div style="width: 150px; text-align: right;">
+                        <div style="height: 50px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; margin-bottom: 5px; background-color: #f5f5f5;">
+                            <span style="font-size: 0.8em; color: #555;">[LOGO PNRR]</span>
+                        </div>
+                        <p style="margin-top: 5px; font-size: 9pt;">Associazione Culturale Teatrando</p>
+                    </div>
+                </div>
+
+                <!-- Dati Studente e Azienda -->
+                <div class="doc-section-title">1. DATI DELLO STUDENTE E SOGGETTO OSPITANTE</div>
+                
+                <table class="print-table" style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em;">
+                    <thead>
+                        <tr style="background-color: #f0f0f0;">
+                            <th colspan="2">DATI DELLO STUDENTE</th>
+                            <th colspan="2">AZIENDA OSPITANTE (Associazione Culturale Teatrando)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Nome e Cognome Studente:</td><td>[Inserire]</td><td>Denominazione:</td><td>Associazione Culturale Teatrando</td></tr>
+                        <tr><td>Luogo e Data di Nascita:</td><td>[Inserire]</td><td>Sede Legale:</td><td>[Inserire]</td></tr>
+                        <tr><td>Residenza:</td><td>[Inserire]</td><td>Telefono / E-mail:</td><td>[Inserire]</td></tr>
+                        <tr><td>Codice Fiscale:</td><td>[Inserire]</td><td>Sede del Percorso LFS:</td><td>ISCG Primo Levi, Seregno / Teatro di Barlassina San Giulio</td></tr>
+                        <tr><td>Classe Frequentata:</td><td>[Inserire]</td><td>Periodo del Percorso LFS:</td><td>20 ottobre – 30 giugno</td></tr>
+                        <tr><td colspan="2"></td><td>Orari del Percorso LFS:</td><td>[Inserire] (Definiti su Registro)</td></tr>
+                    </tbody>
+                </table>
+                
+                <!-- Giustificazione Normativa e PNRR -->
+                <div class="doc-section-title">2. RIFERIMENTO NORMATIVO, PNRR E GIUSTIFICAZIONE CURRICULARE (Giustificazione Ore)</div>
+                <div style="padding: 10px; font-size: 0.9em; border: 1px solid #e5e7eb; margin-top: 10px; background-color: #f9fafb;">
+                    <p style="margin-bottom: 5px;"><strong style="color: #1a56db;">Base Giuridica e Finanziamento:</strong> Il Progetto è finanziato nell'ambito del PNRR, Missione 4, Componente 1, Investimento 1.4 ("Orientamento e Formazione: rafforzamento dei PFO/PCTO") ed è regolato dal Decreto Ministeriale (DM) sull'Orientamento e dai successivi decreti esecutivi. </p>
+                    <p style="margin-bottom: 5px;"><strong style="color: #1a56db;">Giustificazione della Validità Curriculare:</strong> Per superare l'eliminazione della "trasversalità" generica, il monte ore è stato integralmente suddiviso e agganciato a: </p>
+                    <ul style="list-style-type: disc; margin-left: 20px; font-size: 0.9em;">
+                        <li><strong class="text-success-green">${timeAllocation.oreOrientamento}h Orientamento Attivo:</strong> Riconosciute come attività curricolare di orientamento (Rif. PNRR) attraverso l'uso di moduli simulativi (role-playing, debriefing, autovalutazione) gestiti in coordinamento tra Tutor Scolastico e Aziendale.</li>
+                        <li><strong class="text-success-green">${timeAllocation.oreEducazioneCivica}h Educazione Civica:</strong> Riconosciute come ore curricolari obbligatorie, focalizzate sui nuclei tematici di Diritto (D.Lgs. 81/08 - Sicurezza), Economia (Gestione dei costi di produzione) e Legalità (Diritto d'Autore teatrale e gestione della Privacy).</li>
+                        <li><strong class="text-success-green">${timeAllocation.oreTecnicheSpecifiche}h Competenze Disciplinari:</strong> Riconosciute come attività di Laboratorio/Tecniche specifiche, dove ogni attività pratica è un'applicazione diretta delle discipline di indirizzo (es. Logistica = Supply Chain; CAT = Rilievo e Sicurezza Strutturale).</li>
+                    </ul>
+                </div>
+                
+                <!-- Ruoli Tutor e Coperture -->
+                <div class="doc-section-title">3. DETTAGLIO RUOLI TUTOR E COPERTURE LEGALI</div>
+                <table class="print-table" style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em;">
+                    <thead>
+                        <tr style="background-color: #f0f0f0;">
+                            <th style="width: 25%;">Ruolo e Nominativo</th>
+                            <th>Funzioni e Competenze Specifiche nel Progetto</th>
+                            <th style="width: 25%;">Dettagli Legali</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Tutor Aziendale: Stefano Lo Jacono (Esperto Attore)</td>
+                            <td>Guida le attività pratiche specifiche dell'indirizzo (es. ergonomia della scena, comunicazione non verbale, problem solving creativo). Valuta le soft skill in tempo reale e fornisce feedback sulla performance.</td>
+                            <td>Polizza Assicurativa R.C.: Compagnia Ambiente Scuola – Polizza Infortuni nr. 2407772</td>
+                        </tr>
+                        <tr>
+                            <td>Tutor Scolastico: Prof. Cosimo Argentina (Docente di Diritto)</td>
+                            <td>Supervisiona la conformità normativa (D.Lgs. 81/08), l'integrazione con l'Educazione Civica e la valutazione delle competenze di Orientamento. Gestisce le procedure burocratiche e l'upload a sistema.</td>
+                            <td>Posizione INAIL: Attivata dall’INAIL di [Città] – Gestione per conto dello Stato</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Articolazione Oraria e Riconoscimento -->
+                <div class="doc-section-title">4. ARTICOLAZIONE ORARIA E RICONOSCIMENTO (Totale 60 Ore)</div>
+                <table class="print-table" style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em;">
+                    <thead>
+                        <tr style="background-color: #e0f2f1;">
+                            <th colspan="2" style="text-align: center;">FINALITÀ DI RICONOSCIMENTO DIDATTICO</th>
+                            <th style="width: 20%; text-align: center;">Ore Riconosciute</th>
+                            <th style="width: 30%;">Contenuti Chiave</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="2">Ore di Orientamento (Curriculare e Attivo - PNRR)</td>
+                            <td style="text-align: center; background-color: #fff3e0;">${timeAllocation.oreOrientamento}h</td>
+                            <td>Sviluppo Metacognitivo, Problem Solving Trasversale, Autovalutazione delle Competenze (DM Orientamento).</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">Ore di Educazione Civica (Ambiti Legale e Sociale)</td>
+                            <td style="text-align: center; background-color: #e8f5e9;">${timeAllocation.oreEducazioneCivica}h</td>
+                            <td>Sicurezza sul Lavoro (D.Lgs. 81/08), Diritto d’Autore (Musica/Testi), Etica e Deontologia Professionale Teatrale.</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">Ore Tecniche e Laboratoriali Specifiche per Indirizzo</td>
+                            <td style="text-align: center;">${timeAllocation.oreTecnicheSpecifiche}h</td>
+                            <td>Applicazione diretta delle competenze specialistiche alla produzione scenica (Vedi Sezione 5).</td>
+                        </tr>
+                        <tr style="background-color: #f0f0f0;">
+                            <td colspan="2" style="font-weight: bold;">Totale Generale Ore PFO:</td>
+                            <td style="text-align: center; font-weight: bold;">${timeAllocation.totaleOre}h</td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Attività e Competenze Specifiche -->
+                <div class="doc-section-title">5. ARTICOLAZIONE E COMPETENZE SPECIFICHE (Indirizzo ${indirizzo})</div>
+                
+                <div style="padding: 10px; font-size: 0.9em; border: 1px solid #e5e7eb; margin-top: 10px; background-color: #f9fafb;">
+                    <p style="font-weight: bold; margin-bottom: 10px; color: ${data.colore.split(' ')[2]};">Attività Pratiche e Contenuti (35h di Produzione Scenica):</p>
+                    ${attivitaList}
+                </div>
+
+                <div style="padding: 10px; font-size: 0.9em; border: 1px solid #e5e7eb; margin-top: 15px; background-color: #f9fafb;">
+                    <p style="font-weight: bold; margin-bottom: 5px; color: #1a56db;">Competenze Tecniche/Trasversali Attese (Learning Outcomes):</p>
+                    <ul style="list-style-type: disc; margin-left: 20px; font-size: 0.9em;">
+                        ${competenzeList}
+                    </ul>
+                    <p style="margin-top: 10px; font-style: italic;">Evidenze di Apprendimento: ${data.evidenze}</p>
+                </div>
+
+                <!-- Impegni e Procedure Legali -->
+                <div class="doc-section-title">6. IMPEGNI DELLO STUDENTE E PROCEDURE FORMALI</div>
+                <ul style="list-style-type: none; padding: 10px; font-size: 0.9em;">
+                    <li style="margin-bottom: 5px;">Comportamento: L'ambiente teatrale richiede corretto abbigliamento, linguaggio rispettoso e assoluta riservatezza sulle dinamiche di produzione e sugli aspetti sensibili dello spettacolo (testi, musica).</li>
+                    <li style="margin-bottom: 5px;">Sicurezza (D.Lgs. 81/08): Lo studente deve rispettare scrupolosamente tutte le norme di sicurezza e antincendio, seguendo il piano di valutazione dei rischi specifico per l'allestimento scenico fornito dal Tutor Aziendale e validato dal Tutor Scolastico.</li>
+                    <li style="margin-bottom: 5px;">Frequenza: La partecipazione alle attività è obbligatoria per il riconoscimento delle 60 ore. Eventuali recuperi dovranno essere concordati e autorizzati.</li>
+                    <li style="margin-bottom: 5px;">Assenze e giustificazioni: Obbligo di comunicazione tempestiva al Tutor Aziendale e al Tutor Scolastico. Durante il periodo didattico, la giustificazione avviene anche tramite Registro Elettronico. Dopo il termine delle lezioni, l'assenza si giustifica esclusivamente mediante l'apposito libretto personale firmato dal genitore.</li>
+                    <li style="margin-bottom: 5px;">Uscita Anticipata Malore: In caso di malore, il Tutor Aziendale è tenuto a darne immediata comunicazione al Tutor Scolastico. Il Tutor Scolastico provvederà immediatamente ad avvisare la Famiglia per il ritiro dello studente.</li>
+                </ul>
+
+                <!-- Sezione Firme -->
+                <section style="margin-top: 40px; border-top: 1px solid #ccc; padding-top: 15px; font-size: 0.9em;">
+                    <h4 style="font-weight: bold; margin-bottom: 20px; text-align: center;">Firma per Presa Visione e Accettazione del Progetto Formativo</h4>
+                    <table style="width: 100%; border-collapse: collapse; text-align: center;">
+                        <tr>
+                            <td style="width: 33%; padding: 0 10px;">
+                                <div style="height: 30px; border-bottom: 1px solid #000; margin-bottom: 5px;"></div>
+                                <p style="font-weight: bold; font-size: 0.85em;">Firma Tutor Aziendale</p>
+                            </td>
+                            <td style="width: 33%; padding: 0 10px;">
+                                <div style="height: 30px; border-bottom: 1px solid #000; margin-bottom: 5px;"></div>
+                                <p style="font-weight: bold; font-size: 0.85em;">Firma Tutor Scolastico</p>
+                            </td>
+                            <td style="width: 33%; padding: 0 10px;">
+                                <div style="height: 30px; border-bottom: 1px solid #000; margin-bottom: 5px;"></div>
+                                <p style="font-weight: bold; font-size: 0.85em;">Firma Studente / Genitore (Tutore Legale)</p>
+                            </td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 20px; text-align: right; font-size: 0.8em;">Seregno, _______________</p>
+                </section>
+                
+            </div>
+            <!-- Fine Contenuto A4 -->
+            `;
+        }
+        
+        // Funzione per generare il contenuto della Home Page (Indice)
+        function renderHomeView() {
+            headerSubtitle.textContent = 'Indice dei Progetti Formativi per Indirizzo (Durata: 60 Ore)';
+            let html = `
+                <section class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 section-box" style="border-left-color: ${tailwind.config.theme.extend.colors['accent-orange']};">Quadro Normativo, Tutor e Dati Comuni del Progetto</h2>
+                    <div class="bg-gray-100 p-4 rounded-lg text-sm text-gray-700 leading-relaxed space-y-2">
+                        <p>• Titolo Completo: LFS PNRR Teatro: La Scena delle Competenze Trasversali (Rif. PNRR M4C1 I1.4)</p>
+                        <p>• Tutor Scolastico: Prof. Cosimo Argentina – Docente di Diritto (Responsabile PFO, Ed. Civica, Riconoscimento Legale)</p>
+                        <p>• Tutor Aziendale: Stefano Lo Jacono – Esperto Esterno / Attore (Responsabile Problem Solving, Soft Skill e Applicazione Pratica)</p>
+                        <p>• Periodo: 20 ottobre – 30 giugno | Durata Totale: ${timeAllocation.totaleOre} ore obbligatorie.</p>
+                        <div class="mt-3 p-3 rounded-md bg-success-green/20 border border-success-green/50">
+                            <p class="font-semibold text-success-green">Riconoscimento Formativo Curriculare:</p>
+                            <ul class="list-disc list-inside text-xs mt-1 space-y-0.5">
+                                <li>${timeAllocation.oreOrientamento}h di Orientamento Attivo (Metodologia PNRR)</li>
+                                <li>${timeAllocation.oreEducazioneCivica}h di Educazione Civica (Sicurezza, Diritto e Deontologia)</li>
+                                <li>${timeAllocation.oreTecnicheSpecifiche}h di Laboratorio/Tecniche Specifiche di Indirizzo</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="mb-8 instructions-box">
+                    <h3 class="text-xl font-extrabold mb-3 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm4 3a1 1 0 000 2h6a1 1 0 100-2H7zm-1 4a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 4a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd" /></svg>
+                        INDICAZIONI PER IL DOCENTE REFERENTE (Upload a Sistema)
+                    </h3>
+                    <p class="mb-3 text-sm font-medium">Per la corretta giustificazione e rendicontazione delle ore di PFO/PNRR e per il riconoscimento curriculare (Orientamento ed Educazione Civica), seguire questa procedura:</p>
+                    <ol class="list-decimal list-inside text-sm space-y-2 ml-4">
+                        <li><strong>Accesso alla Piattaforma:</strong> Accedere all'Area Riservata del Ministero (SIDI) e navigare in "Gestione Progetti PNRR" > "Orientamento" o utilizzare la specifica piattaforma di gestione PFO/PCTO in uso dalla Scuola.</li>
+                        <li><strong>Identificazione Progetto:</strong> Caricare il progetto identificandolo con il Codice PNRR (M4C1 I1.4) e la denominazione completa.</li>
+                        <li><strong>Inserimento Ore (Dettaglio):</strong> Inserire il monte ore totale (${timeAllocation.totaleOre}h). <strong>Cruciale:</strong> nel dettaglio delle ore per studente, specificare la ripartizione come segue:
+                            <ul class="list-disc list-inside ml-6 mt-1 text-xs">
+                                <li>Ore Orientamento (PNRR): ${timeAllocation.oreOrientamento}h (Indicare la finalità come "Orientamento Curriculare Attivo").</li>
+                                <li>Ore Educazione Civica: ${timeAllocation.oreEducazioneCivica}h (Indicare la finalità come "Formazione Legale e Sicurezza").</li>
+                                <li>Ore Tecniche di Indirizzo: ${timeAllocation.oreTecnicheSpecifiche}h (Indicare la finalità come "Applicazione Disciplinare in Contesto Esterno").</li>
+                            </ul>
+                        </li>
+                        <li><strong>Valutazione e Certificazione:</strong> Caricare il Progetto Formativo firmato (PDF/DOCX) per ogni studente. Al termine, inserire la valutazione finale del Tutor Scolastico e la certificazione delle competenze acquisite nel modulo specifico del sistema.</li>
+                        <li><strong>Registro Elettronico (RE):</strong> Assicurarsi che le ore di Ed. Civica e Orientamento siano annotate sul RE con il riferimento al progetto PFO, garantendo la tracciabilità curriculare.</li>
+                    </ol>
+                </section>
+
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 mt-6 section-box">Indice delle Schede Progetto (Seleziona per Visualizzare il Dettaglio PFO/PCTO)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
+            `;
+
+            Object.keys(indirizziData).forEach(indirizzo => {
+                html += `
+                    <button onclick="setViewState('${indirizzo}', '${indirizzo}')" class="flex items-center justify-center p-4 rounded-lg shadow-lg transition duration-300 transform hover:scale-[1.05] border-2 border-primary-blue/30 ${indirizziData[indirizzo].colore}">
+                        <span class="font-bold text-base">${indirizzo}</span>
+                    </button>
+                `;
+            });
+
+            html += `
+                </div>
+                
+                <!-- NUOVO PULSANTE PER IL DETTAGLIO CURRICULARE LOGISTICA -->
+                <div class="mt-8 text-center border-t pt-6 border-gray-200">
+                    <h3 class="text-xl font-bold text-logistica-red mb-4">Dettaglio Logistica (PFO + Educazione Civica)</h3>
+                    <button onclick="setViewState('Logistica-Curriculare')" class="bg-logistica-red hover:bg-red-800 text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-xl flex items-center justify-center mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Logistica: PFO/PCTO + Mappatura Educazione Civica I-V
+                    </button>
+                </div>
+                
+                <!-- Pulsante di Download Completo (Tutti i 5 PFO standard) -->
+                <div class="mt-8 text-center border-t pt-6 border-gray-200">
+                    <button id="download-multi-pdf" class="bg-accent-orange hover:bg-orange-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-xl flex items-center justify-center mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Genera PDF Multi-Pagina (Tutte e 5 le Schede PFO Standard)
+                    </button>
+                </div>
+            `;
+            appContent.innerHTML = html;
+            // Collega l'evento al pulsante di download dopo che è stato aggiunto al DOM
+            document.getElementById('download-multi-pdf')?.addEventListener('click', () => generatePDF('all'));
+        }
+
+        // --- NUOVA FUNZIONE: Pagina Dettaglio Logistica Curriculare (PFO + Ed. Civica) ---
+
+        // Funzione helper per generare la tabella Ed. Civica
+        function generateCivicaTableHTML() {
+            let html = `
+                <table class="civica-table w-full border-collapse" style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                    <thead>
+                        <tr style="background-color: #ffcccc;">
+                            <th class="w-1/12">CLASSE</th>
+                            <th class="w-2/12">NUCLEO TEMATICO</th>
+                            <th class="w-4/12">CONTENUTI DEL PROGETTO TEATRO (Attività Pratica)</th>
+                            <th class="w-4/12">GIUSTIFICAZIONE CURRICULARE DETTAGLIATA</th>
+                            <th class="w-1/12">DISCIPLINA RIFERIMENTO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            educazioneCivicaDataLogistica.forEach(item => {
+                html += `
+                    <tr>
+                        <td class="text-center font-bold">${item.classe}</td>
+                        <td class="font-semibold">${item.nucleo}</td>
+                        <td>${item.contenuti_teatro}</td>
+                        <td>${item.descrizione}</td>
+                        <td class="text-center">${item.discipline}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+            return html;
+        }
+
+        function renderLogisticaCurriculareView() {
+            const data = indirizziData['Logistica'];
+            headerSubtitle.textContent = `Logistica: Dettaglio Curriculare (PFO/PCTO + Educazione Civica I-V)`;
+
+            const pctoSection = generateDocumentContent('Logistica', data);
+            
+            let html = `
+                <button onclick="setViewState('home')" class="mb-6 text-primary-blue hover:text-blue-700 font-semibold flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Torna all'Indice dei Progetti Formativi
+                </button>
+                
+                <div class="mb-8 text-center space-x-4">
+                    <button id="download-logistica-curriculare-pdf" class="bg-logistica-red hover:bg-red-800 text-white font-bold py-2 px-5 rounded-lg transition duration-300 shadow-md inline-flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 4v3h5v2H5v3h5v2H5v3h5v2H4a2 2 0 01-2-2V4a2 2 0 012-2h12a2 2 0 012 2v5h-2V4H5zM15 11h6v2h-6v-2zm-1 3h8v2h-8v-2zm2 3h4v2h-4v-2z" clip-rule="evenodd" /></svg>
+                        Scarica Dettaglio Logistica (PDF)
+                    </button>
+                </div>
+
+                <!-- SEZIONE 1: Dettaglio PFO/PCTO Logistica (Standard) -->
+                <h2 class="text-2xl font-extrabold text-logistica-red border-b-2 border-logistica-red pb-2 mb-4">SEZIONE 1: Progetto Formativo e di Orientamento (PFO) - LOGISTICA</h2>
+                <div class="p-6 border border-gray-300 rounded-lg shadow-inner bg-white mb-8">
+                    ${pctoSection}
+                </div>
+                
+                <!-- SEZIONE 2: Mappatura Educazione Civica (I-V) -->
+                <h2 class="text-2xl font-extrabold text-logistica-red border-b-2 border-logistica-red pb-2 mb-4 mt-10">SEZIONE 2: Mappatura Educazione Civica (I-V) - Integrazione Curriculare</h2>
+                
+                <div class="p-6 border border-gray-300 rounded-lg shadow-inner bg-white">
+                    <p class="text-sm italic mb-4">Il monte ore di Educazione Civica (${timeAllocation.oreEducazioneCivica}h totali su 60h di PFO) viene giustificato attraverso l'integrazione con i nuclei tematici curriculari di ogni classe, come dettagliato nei percorsi caricati, sfruttando il contesto pratico del progetto teatrale come laboratorio di cittadinanza attiva e legalità.</p>
+                    
+                    ${generateCivicaTableHTML()}
+                    
+                    <div class="mt-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-sm text-yellow-800 rounded">
+                        <p class="font-bold">Nota per la Giustificazione Curriculare:</p>
+                        <p>I docenti del Consiglio di Classe inseriranno nel PEI/Curriculo di Educazione Civica, in corrispondenza della disciplina di riferimento, il contenuto specifico derivato dal Progetto Teatro. Es: La disciplina di Diritto in Classe Terza inserirà nel contenuto "Diritto d'Autore" l'evidenza "Applicazione alla produzione teatrale (gestione SIAE)".</p>
+                    </div>
+                </div>
+            `;
+            appContent.innerHTML = html;
+            
+            // Collega l'evento di download (solo per questa vista)
+            document.getElementById('download-logistica-curriculare-pdf')?.addEventListener('click', () => generatePDF('Logistica-Curriculare'));
+        }
+
+        // Funzione per la creazione del file DOCX (salva come .doc)
+        function downloadDocx(indirizzoKey) {
+            const data = indirizziData[indirizzoKey];
+            const content = generateDocumentContent(indirizzoKey, data);
+            const fileName = `Scheda_PFO_LFS_Teatro_${indirizzoKey}.doc`;
+
+            // Intestazione per forzare il browser a scaricare il file come documento Word
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>${fileName}</title></head>
+                <body style='width: 21cm; margin: 1cm; font-family: Inter, Arial, sans-serif;'>
+                    ${content}
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob([htmlContent], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        
+        // Funzione per generare il contenuto della Pagina Dettaglio PFO Standard (invariata)
+        function renderDetailView(indirizzoKey) {
+            const data = indirizziData[indirizzoKey];
+            headerSubtitle.textContent = `Scheda Dettaglio: ${data.descrizione} - PFO/LFS 60 Ore`;
+            
+            const detailContent = generateDocumentContent(indirizzoKey, data);
+
+            let html = `
+                <button onclick="setViewState('home')" class="mb-6 text-primary-blue hover:text-blue-700 font-semibold flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Torna all'Indice dei Progetti Formativi
+                </button>
+                
+                <div class="mb-6 text-center space-x-4">
+                    <button id="download-single-pdf" class="bg-primary-blue hover:bg-blue-700 text-white font-bold py-2 px-5 rounded-lg transition duration-300 shadow-md inline-flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 4v3h5v2H5v3h5v2H5v3h5v2H4a2 2 0 01-2-2V4a2 2 0 012-2h12a2 2 0 012 2v5h-2V4H5zM15 11h6v2h-6v-2zm-1 3h8v2h-8v-2zm2 3h4v2h-4v-2z" clip-rule="evenodd" /></svg>
+                        Scarica Scheda ${indirizzoKey} (PDF)
+                    </button>
+                    <button id="download-word" class="bg-word-blue hover:bg-indigo-900 text-white font-bold py-2 px-5 rounded-lg transition duration-300 shadow-md inline-flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3v2h4V3h-4zm-1 2H5v2h4V5zm-4 4h4v2H5V9zm4 2V9h4v2h-4zm-4 4h4v2H5v-2zm4 2V13h4v2h-4zM2 4a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V4z"/></svg>
+                        Scarica Scheda ${indirizzoKey} (DOCX/Word)
+                    </button>
+                </div>
+
+                <!-- Anteprima Contenuto della Scheda Dettaglio -->
+                <div class="p-6 border border-gray-300 rounded-lg shadow-inner bg-white">
+                    ${detailContent}
+                </div>
+            `;
+            appContent.innerHTML = html;
+            
+            // Collega gli eventi di download
+            document.getElementById('download-single-pdf')?.addEventListener('click', () => generatePDF(indirizzoKey));
+            document.getElementById('download-word')?.addEventListener('click', () => downloadDocx(indirizzoKey));
+        }
+
+        // Funzione per il download del PDF (Multi/Single/Curriculare)
+        async function generatePDF(mode) {
+            let pageElements = [];
+            let fileName = '';
+            let button;
+            
+            pdfContentContainer.innerHTML = ''; 
+
+            if (mode === 'all') {
+                button = document.getElementById('download-multi-pdf');
+                button.textContent = 'Generazione PDF (5 Schede) in corso...';
+                
+                Object.keys(indirizziData).forEach(indirizzo => {
+                    const pageContent = generateDocumentContent(indirizzo, indirizziData[indirizzo]);
+                    const pageDiv = document.createElement('div');
+                    pageDiv.className = 'indirizzo-page';
+                    pageDiv.innerHTML = pageContent;
+                    pdfContentContainer.appendChild(pageDiv);
+                });
+                pageElements = pdfContentContainer.querySelectorAll('.indirizzo-page');
+                fileName = 'Progetti_Formativo_LFS_Teatro_5_Indirizzi.pdf';
+
+            } else if (mode === 'Logistica-Curriculare') {
+                button = document.getElementById('download-logistica-curriculare-pdf');
+                button.textContent = 'Generazione Dettaglio Curriculare Logistica in corso...';
+                
+                // Genera il contenuto Curriculare Logistica in un div temporaneo
+                const logisticaData = indirizziData['Logistica'];
+                const pctoContent = generateDocumentContent('Logistica', logisticaData);
+                const civicaContent = `
+                    <div style="padding: 10mm;">
+                        <h2 style="font-size: 1.5em; font-weight: bold; color: #cc0000; border-bottom: 2px solid #cc0000; padding-bottom: 5px; margin-bottom: 20px;">Mappatura Educazione Civica (I-V) - LOGISTICA</h2>
+                        <p style="font-size: 0.9em; margin-bottom: 15px;">Il Progetto Teatro integra i nuclei tematici di Educazione Civica previsti dal Curricolo d'Istituto per tutte le classi (I-V), garantendo il riconoscimento curriculare delle ore dedicate a Legalità, Sviluppo Sostenibile e Cittadinanza Digitale attraverso il contesto logistico-scenico.</p>
+                        ${generateCivicaTableHTML()}
+                    </div>
+                `;
+                
+                // Crea le due pagine (PCTO + CIVICA)
+                const page1 = document.createElement('div');
+                page1.className = 'indirizzo-page';
+                page1.innerHTML = pctoContent; 
+                pdfContentContainer.appendChild(page1);
+
+                const page2 = document.createElement('div');
+                page2.className = 'indirizzo-page';
+                page2.innerHTML = civicaContent;
+                pdfContentContainer.appendChild(page2);
+
+                pageElements = [page1, page2];
+                fileName = `Dettaglio_Curriculare_Logistica_PFO_EdCivica.pdf`;
+
+            } else { // Single page mode (standard PFO)
+                button = document.getElementById('download-single-pdf');
+                button.textContent = `Generazione Scheda ${mode} in corso...`;
+                
+                const pageContent = generateDocumentContent(mode, indirizziData[mode]);
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'indirizzo-page';
+                pageDiv.innerHTML = pageContent;
+                pdfContentContainer.appendChild(pageDiv);
+                pageElements = [pageDiv];
+                fileName = `Scheda_PFO_LFS_Teatro_${mode}.pdf`;
+            }
+            
+            // Disabilita il pulsante
+            if (button) button.disabled = true;
+
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4'); 
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const promises = [];
+
+            pageElements.forEach((pageElement, index) => {
+                promises.push(new Promise((resolve) => {
+                    html2canvas(pageElement, {
+                        scale: 2, 
+                        useCORS: true,
+                        logging: false,
+                        windowWidth: pdfWidth * 3.7795, 
+                        scrollX: 0,
+                        scrollY: 0,
+                        letterRendering: true
+                    }).then(canvas => {
+                        const imgData = canvas.toDataURL('image/png');
+                        // Aggiungiamo margini di 10mm su A4
+                        const margin = 10;
+                        const contentWidth = pdfWidth - (2 * margin);
+                        const imgHeight = (canvas.height * contentWidth) / canvas.width;
+
+                        if (index > 0) {
+                            pdf.addPage();
+                        }
+                        pdf.addImage(imgData, 'PNG', margin, margin, contentWidth, imgHeight); 
+                        resolve();
+                    });
+                }));
+            });
+
+            try {
+                await Promise.all(promises);
+                pdf.save(fileName);
+            } catch (error) {
+                console.error("Errore durante la generazione del PDF:", error);
+                // Utilizza un messaggio box personalizzato se necessario, non alert()
+            } finally {
+                // Ripristina il pulsante e pulisci il contenitore
+                if (mode === 'all') {
+                    button.textContent = 'Genera PDF Multi-Pagina (Tutte e 5 le Schede PFO Standard)';
+                } else if (mode === 'Logistica-Curriculare') {
+                     button.textContent = `Scarica Dettaglio Logistica (PDF)`;
+                } else {
+                    button.textContent = `Scarica Scheda ${mode} (PDF)`;
+                }
+                if (button) button.disabled = false;
+                pdfContentContainer.innerHTML = '';
+            }
+        }
+
+        // Inizializza l'applicazione alla Home View
+        window.onload = () => setViewState('home');
+
+    </script>
+</body>
+</html>
